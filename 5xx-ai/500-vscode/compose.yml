@@ -15,7 +15,7 @@ services:
 
 #     {% set agy_domains = container.public_domains %}
 #     {% if VSCODE_PORT | int > 0 %}
-#       {% set agy_domains = agy_domains + [HOST, HOST ~ ':' ~ VSCODE_PORT] %}
+#       {% set agy_domains = agy_domains + [CNTR_HOST, CNTR_HOST ~ ':' ~ VSCODE_PORT] %}
 #     {% endif %}
 #     {% if agy_domains %}
       - 'AGY_ALLOWED_DOMAINS={{ agy_domains | join(",") }}'

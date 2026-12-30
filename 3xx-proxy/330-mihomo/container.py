@@ -54,7 +54,7 @@ class Container(BaseContainer):
                             ConfigRef("MIHOMO_PORT"),
                             "/ui/metacubexd/#/setup",
                             queries=dict(
-                                hostname=ConfigRef("HOST"),
+                                hostname=ConfigRef("CNTR_HOST"),
                                 port=ConfigRef("MIHOMO_PORT"),
                                 secret=ConfigRef("MIHOMO_SECRET"),
                             ),
