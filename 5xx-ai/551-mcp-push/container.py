@@ -7,9 +7,10 @@ from typing import Any, Iterable
 
 from linktools.cli import subcommand, subcommand_argument
 from linktools.cntr import BaseContainer, Integrations
-from linktools.cntr.ext import ResolvedSite, Nginx, load_nginx_url, endpoint
-from linktools.core import ConfigField, LazyProvider, PromptProvider, ConfigRef
+from linktools.cntr.ext import Nginx, load_nginx_url, endpoint
+from linktools.core import ConfigField, LazyProvider, ConfigRef
 from linktools.decorator import cached_property
+from linktools.errors import ConfigNotFoundError
 
 
 PUSH_CHANNEL_HEADERS = {
@@ -46,18 +47,18 @@ class Container(BaseContainer):
             MCP_PUSH_TOKEN=ConfigField(secret=True, provider=LazyProvider(
                 lambda r: secrets.token_hex(32), cached=True,
             )),
+            **{key: ConfigField(secret=key != "MCP_PUSH_ALLOWED_ORIGINS") for key in PUSH_RUNTIME_CONFIGS},
         )
 
-    @cached_property
-    def extra_fields(self) -> "dict[str, Any]":
-        return {
-            key: ConfigField.chain(
-                PromptProvider(cached=True, allow_empty=True), name=key,
-                secret=key != "MCP_PUSH_ALLOWED_ORIGINS",
-            )
-            for key in self.config.keys()
-            if key in PUSH_RUNTIME_CONFIGS and key not in self.fields
-        }
+    @property
+    def runtime_environment(self) -> "dict[str, Any]":
+        values = {}
+        for key in PUSH_RUNTIME_CONFIGS:
+            try:
+                values[key] = self.config.peek(key)
+            except ConfigNotFoundError:
+                continue
+        return values
 
     @cached_property
     def integrations(self) -> Integrations:
@@ -86,7 +87,7 @@ class Container(BaseContainer):
         config = {
             "mcpServers": {
                 "push": {
-                    "url": self.config.resolve(load_nginx_url(ResolvedSite.find(self), "mcp")),
+                    "url": self.config.resolve(load_nginx_url(self, "mcp")),
                     "headers": headers,
                 },
             },

@@ -57,7 +57,7 @@ class Container(BaseContainer):
             domain=ConfigRef("SUBLINK_DOMAIN"),
             template=self.get_source_path("nginx.conf"),
             auth=None,
-            waf_bypass=(r"^/api/v1/script/",),
+            waf=Nginx.Waf(bypass=(r"^/api/v1/script/",)),
             extensions=[
                 Flare.links(
                     Flare.public(),

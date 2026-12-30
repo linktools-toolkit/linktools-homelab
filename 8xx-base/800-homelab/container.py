@@ -96,12 +96,9 @@ class Container(BaseContainer):
                     )
                 ),
                 proxy=ConfigRef("PRIMARY_GATEWAY_LOCAL_URL"),
-                auth=None,
-                auth_headers={
-                    "Authorization": ConfigRef(
-                        "PRIMARY_GATEWAY_AUTHORIZATION"
-                    ),
-                },
+                auth=Nginx.Auth(headers={
+                    "Authorization": ConfigRef("PRIMARY_GATEWAY_AUTHORIZATION"),
+                }),
                 extensions=[Flare.public("GW1", "RouterNetwork", "主路由管理")],
             ),
             endpoint(
@@ -114,12 +111,9 @@ class Container(BaseContainer):
                     )
                 ),
                 proxy=ConfigRef("BYPASS_GATEWAY_LOCAL_URL"),
-                auth=None,
-                auth_headers={
-                    "Authorization": ConfigRef(
-                        "BYPASS_GATEWAY_AUTHORIZATION"
-                    ),
-                },
+                auth=Nginx.Auth(headers={
+                    "Authorization": ConfigRef("BYPASS_GATEWAY_AUTHORIZATION"),
+                }),
                 extensions=[Flare.public("GW2", "RouterNetwork", "旁路由管理")],
             ),
             endpoint(
@@ -133,7 +127,7 @@ class Container(BaseContainer):
                 ),
                 proxy=ConfigRef("XIAOYA_ALIST_LOCAL_URL"),
                 auth=False,
-                waf_bypass=(r"^/soutv",),
+                waf=Nginx.Waf(bypass=(r"^/soutv",)),
                 extensions=[Flare.public("Xiaoya-Alist", "folderSync", "小雅Alist")],
             ),
             endpoint(

@@ -34,8 +34,8 @@ class Container(BaseContainer):
             domain=ConfigRef("OMNIROUTE_DOMAIN"),
             proxy="http://omniroute:20128",
             template_vars={"client_max_body_size": "100m"},
-            auth_bypass=(r"^/(v1|vscode|api/mcp)(/|$)", r"\.(css|js|webmanifest)$"),
-            waf_bypass=(r"^/(v1|vscode|api/mcp)(/|$)",),
+            auth=Nginx.Auth(bypass=(r"^/(v1|vscode|api/mcp)(/|$)", r"\.(css|js|webmanifest)$")),
+            waf=Nginx.Waf(bypass=(r"^/(v1|vscode|api/mcp)(/|$)",)),
             extensions=[
                 Flare.links(
                     Flare.public(),

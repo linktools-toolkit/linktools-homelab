@@ -39,13 +39,14 @@ class Container(BaseContainer):
             domain=ConfigRef("AIONUI_DOMAIN"),
             proxy="http://aionui:3000",
             template=self.get_source_path("nginx.conf"),
-            auth=None,
-            auth_headers={
-                "Authorization": lazy_load(
-                    lambda: "Bearer " + self.get_config("AIONUI_TOKEN")
-                ),
-            },
-            auth_bypass=(r"\.(css|js|webmanifest)$",),
+            auth=Nginx.Auth(
+                headers={
+                    "Authorization": lazy_load(
+                        lambda: "Bearer " + self.get_config("AIONUI_TOKEN")
+                    ),
+                },
+                bypass=(r"\.(css|js|webmanifest)$",),
+            ),
             extensions=[
                 Flare.links(
                     Flare.public(),

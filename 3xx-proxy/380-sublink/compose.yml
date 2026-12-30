@@ -7,7 +7,7 @@ services:
 #   {% endif %}
     environment:
       - SUBLINK_ADMIN_PASSWORD={{ SUBLINK_ADMIN_PASSWORD }}
-#     {% if NGINX_AUTH_ENABLE %}
+#     {% if NGINX_AUTH_ENABLED %}
       - SUBLINK_CAPTCHA_MODE=1
 #     {% endif %}
     volumes:

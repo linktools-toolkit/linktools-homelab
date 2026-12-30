@@ -51,14 +51,13 @@ class Container(BaseContainer):
             self,
             domain=ConfigRef("LITELLM_DOMAIN"),
             proxy="http://litellm:4000",
-            auth=None,
-            auth_bypass=(
+            auth=Nginx.Auth(bypass=(
                 "^/v1/",
                 "^/chat/completions",
                 "^/completions",
                 "^/embeddings",
                 "^/health",
-            ),
+            )),
             extensions=[
                 Flare.links(
                     Flare.public(

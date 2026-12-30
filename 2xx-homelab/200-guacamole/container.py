@@ -33,8 +33,7 @@ class Container(BaseContainer):
             domain=ConfigRef("GUACAMOLE_DOMAIN"),
             proxy="http://guacamole:8080",
             https=True,
-            auth=True,
-            auth_headers={"REMOTE_USER": "guacadmin"},
+            auth=Nginx.Auth(enabled=True, headers={"REMOTE_USER": "guacadmin"}),
             extensions=[
                 Flare.public("Guacamole", "remoteDesktop", "Web 远程桌面（RDP/VNC）"),
             ],

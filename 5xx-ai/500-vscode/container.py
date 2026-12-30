@@ -30,13 +30,14 @@ import json
 import re
 import shutil
 from typing import Iterable
+from urllib.parse import urlsplit
 
 from linktools import utils
 from linktools.cli import subcommand
 from linktools.core import Config, ConfigField, ConfigFormat, ConfigLazy, ConfigRef, LazyProvider
 from linktools.decorator import cached_property
 from linktools.cntr import BaseContainer, Integrations
-from linktools.cntr.ext import Nginx, endpoint, Flare, load_port_url
+from linktools.cntr.ext import Nginx, ResolvedSite, endpoint, Flare, load_port_url, load_nginx_url
 from linktools.rich import prompt
 from linktools.runtime import lazy_load
 
@@ -73,8 +74,8 @@ class Container(BaseContainer):
             VSCODE_TAG="latest",
             VSCODE_DOMAIN=Nginx.domain(self),
             VSCODE_PORT=ConfigField(cast=int, default=0),
-            VSCODE_PASSWORD=ConfigField(provider=LazyProvider(
-                lambda r: prompt("VSCODE_PASSWORD") if not r.get("NGINX_AUTH_ENABLE") else "",
+            VSCODE_PASSWORD=ConfigField(secret=True, provider=LazyProvider(
+                lambda r: prompt("VSCODE_PASSWORD") if not r.get("NGINX_AUTH_ENABLED") else "",
                 cached=True,
             )),
         )
@@ -82,7 +83,7 @@ class Container(BaseContainer):
     @cached_property
     def integrations(self) -> Integrations:
         def proxy_domain(config: Config) -> str:
-            if not config.get("NGINX_WILDCARD_DOMAIN", type=bool):
+            if not config.get("NGINX_WILDCARD_DOMAIN_ENABLED", type=bool):
                 return ""
             domain = config.get("VSCODE_DOMAIN")
             return r"~^(?<proxy_port>\d+)\." + re.escape(domain) + "$" if domain else ""
@@ -93,7 +94,7 @@ class Container(BaseContainer):
                 self,
                 domain=domain,
                 proxy="http://code-server:8080",
-                auth_bypass=(r"\.(css|js)$",),
+                auth=Nginx.Auth(bypass=(r"\.(css|js)$",)),
                 extensions=[
                     Flare.links(
                         Flare.public(),
@@ -115,17 +116,25 @@ class Container(BaseContainer):
             ),
         ]
 
+    @property
+    def public_domains(self):
+        url = self.config.resolve(load_nginx_url(ResolvedSite.find(self, self.integrations[0])))
+        if not url:
+            return []
+        parsed = urlsplit(url)
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        return [parsed.hostname, f"{parsed.hostname}:{port}"]
+
     @cached_property
     def proxy_url(self):
         def make_url():
             if "nginx" not in self.manager.integration_snapshot:
                 return ""
-            if not self.get_config("NGINX_WILDCARD_DOMAIN"):
+            site = self.config.resolve(ResolvedSite.find(self, self.integrations[1]))
+            if not site.enabled:
                 return ""
             domain = self.get_config("VSCODE_DOMAIN")
-            if not domain:
-                return ""
-            https = self.get_config("NGINX_HTTPS_ENABLE")
+            https = site.https
             return utils.make_url(
                 "https" if https else "http",
                 "{{port}}." + domain,
