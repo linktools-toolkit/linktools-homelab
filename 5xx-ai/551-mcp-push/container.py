@@ -47,13 +47,16 @@ class Container(BaseContainer):
             MCP_PUSH_TOKEN=ConfigField(secret=True, provider=LazyProvider(
                 lambda r: secrets.token_hex(32), cached=True,
             )),
-            **{key: ConfigField(secret=key != "MCP_PUSH_ALLOWED_ORIGINS") for key in PUSH_RUNTIME_CONFIGS},
         )
+
+    @cached_property
+    def extra_fields(self) -> "dict[str, Any]":
+        return {key: ConfigField(secret=key != "MCP_PUSH_ALLOWED_ORIGINS") for key in PUSH_RUNTIME_CONFIGS}
 
     @property
     def runtime_environment(self) -> "dict[str, Any]":
         values = {}
-        for key in PUSH_RUNTIME_CONFIGS:
+        for key in self.extra_fields:
             try:
                 values[key] = self.config.peek(key)
             except ConfigNotFoundError:
