@@ -28,8 +28,8 @@ class Container(BaseContainer):
             AIONUI_TAG="latest",
             AIONUI_DOMAIN=Nginx.domain(self),
             AIONUI_PORT=ConfigField(cast=int, default=0),
-            AIONUI_JWT_SECRET=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(24), cached=True)),
-            AIONUI_TOKEN=ConfigField(provider=LazyProvider(lambda r: self._make_jwt(r.get("AIONUI_JWT_SECRET")))),
+            AIONUI_JWT_SECRET=ConfigField(secret=True, provider=LazyProvider(lambda r: secrets.token_hex(24), cached=True)),
+            AIONUI_TOKEN=ConfigField(secret=True, provider=LazyProvider(lambda r: self._make_jwt(r.get("AIONUI_JWT_SECRET")))),
         )
 
     @cached_property

@@ -23,7 +23,7 @@ class Container(BaseContainer):
             OMNIROUTE_DOMAIN=Nginx.domain(self),
             OMNIROUTE_PORT=ConfigField(cast=int, default=0),
             OMNIROUTE_REQUIRE_API_KEY=ConfigField(cast=bool, default=True),
-            OMNIROUTE_JWT_SECRET=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
+            OMNIROUTE_JWT_SECRET=ConfigField(secret=True, provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
             OMNIROUTE_STORAGE_KEY=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
         )
 

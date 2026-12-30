@@ -30,7 +30,7 @@ from typing import Iterable
 
 from linktools.cntr import BaseContainer, Integrations
 from linktools.cntr.ext import Authelia, Nginx, Flare, load_config_url, endpoint
-from linktools.core import ConfigRef
+from linktools.core import ConfigRef, ConfigField
 from linktools.decorator import cached_property
 from linktools.runtime import lazy_load
 
@@ -49,11 +49,11 @@ class Container(BaseContainer):
 
             PRIMARY_GATEWAY_DOMAIN=Nginx.domain(self, "gw1"),
             PRIMARY_GATEWAY_LOCAL_URL="",
-            PRIMARY_GATEWAY_AUTHORIZATION="",
+            PRIMARY_GATEWAY_AUTHORIZATION=ConfigField(default="", secret=True),
 
             BYPASS_GATEWAY_DOMAIN=Nginx.domain(self, "gw2"),
             BYPASS_GATEWAY_LOCAL_URL="",
-            BYPASS_GATEWAY_AUTHORIZATION="",
+            BYPASS_GATEWAY_AUTHORIZATION=ConfigField(default="", secret=True),
 
             XIAOYA_ALIST_DOMAIN=Nginx.domain(self, "xiaoya-alist"),
             XIAOYA_ALIST_LOCAL_URL="",

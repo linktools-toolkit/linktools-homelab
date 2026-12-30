@@ -61,17 +61,17 @@ class Container(BaseContainer):
             GITLAB_TAG="latest",
             GITLAB_DOMAIN=Nginx.domain(self),
             GITLAB_SSH_PORT=ConfigField(cast=int, provider=PromptProvider(default=3001, cached=True)),
-            GITLAB_ROOT_PASSWORD=ConfigField(provider=PromptProvider(  # gitlab默认root密码
+            GITLAB_ROOT_PASSWORD=ConfigField(secret=True, provider=PromptProvider(  # gitlab默认root密码
                 default="xxx123456xxxx", cached=True,
             )),
             GITLAB_DB_HOST="gitlab-postgres",
             GITLAB_DB_PORT="5432",
             GITLAB_DB_DATABASE="gitlab1",
             GITLAB_DB_USERNAME="gitlab2",
-            GITLAB_DB_PASSWORD="gitlab3",
+            GITLAB_DB_PASSWORD=ConfigField(default="gitlab3", secret=True),
             GITLAB_REDIS_HOST="gitlab-redis",
             GITLAB_REDIS_PORT="6379",
-            GITLAB_REDIS_PASSWORD="gitlab_redis_pass",
+            GITLAB_REDIS_PASSWORD=ConfigField(default="gitlab_redis_pass", secret=True),
         )
 
     @cached_property

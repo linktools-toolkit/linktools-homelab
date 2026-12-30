@@ -40,7 +40,7 @@ class Container(BaseContainer):
             ARIA2_TAG="latest",
             ARIA2_DOMAIN=Nginx.domain(self),
             ARIA2_PORT=ConfigField(cast=int, default=0),
-            ARIA2_RPC_SECRET=ConfigField(provider=PromptProvider(default="159753", cached=True)),
+            ARIA2_RPC_SECRET=ConfigField(secret=True, provider=PromptProvider(default="159753", cached=True)),
         )
 
     @cached_property

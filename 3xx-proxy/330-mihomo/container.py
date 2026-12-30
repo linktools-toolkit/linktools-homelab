@@ -20,7 +20,7 @@ class Container(BaseContainer):
             MIHOMO_PORT=ConfigField(cast=int, default=9090),
             MIHOMO_HTTP_PROXY_PORT=ConfigField(cast=int, default=7890),
             MIHOMO_SOCKS_PROXY_PORT=ConfigField(cast=int, default=7891),
-            MIHOMO_SECRET=ConfigField(provider=LazyProvider(lambda r: utils.make_uuid()[:12], cached=True)),
+            MIHOMO_SECRET=ConfigField(secret=True, provider=LazyProvider(lambda r: utils.make_uuid()[:12], cached=True)),
             MIHOMO_SUBSCRIBE_URL=ConfigField(provider=PromptProvider(cached=True)),
             MIHOMO_SUBSCRIBE_USER_AGENT=ConfigField(default="mihomo-subscription-updater/1.0"),
             MIHOMO_CONFIG_FILE="config.yaml",

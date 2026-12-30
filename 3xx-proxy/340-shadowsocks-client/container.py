@@ -43,7 +43,7 @@ class Container(BaseContainer):
             SHADOWSOCKS_CLIENT_PORT=ConfigField(cast=int, provider=PromptProvider(default=1080, cached=True)),
             SHADOWSOCKS_SERVER_HOST=ConfigField(provider=PromptProvider(cached=True)),
             SHADOWSOCKS_SERVER_PORT=ConfigField(cast=int, provider=PromptProvider(cached=True)),
-            SHADOWSOCKS_SERVER_PASSWORD=ConfigField(provider=PromptProvider(cached=True)),
+            SHADOWSOCKS_SERVER_PASSWORD=ConfigField(secret=True, provider=PromptProvider(cached=True)),
             SHADOWSOCKS_SERVER_METHOD=ConfigField(provider=PromptProvider(default="aes-256-gcm", cached=True)),
         )
 

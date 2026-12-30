@@ -30,7 +30,7 @@ class Container(BaseContainer):
         return dict(
             MCP_PLAYWRIGHT_TAG="latest",
             MCP_PLAYWRIGHT_DOMAIN=Nginx.domain(self),
-            MCP_PLAYWRIGHT_TOKEN=ConfigField(
+            MCP_PLAYWRIGHT_TOKEN=ConfigField(secret=True, 
                 cast=validate_token,
                 provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True),
             ),
