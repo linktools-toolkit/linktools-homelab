@@ -48,12 +48,12 @@ class Container(BaseContainer):
         return dict(
             NEXTCLOUD_TAG="latest",
             NEXTCLOUD_DOMAIN=Nginx.domain(self),
-            NEXTCLOUD_MYSQL_ROOT_PASSWORD="root_password",
+            NEXTCLOUD_MYSQL_ROOT_PASSWORD=ConfigField(default="root_password", secret=True),
             NEXTCLOUD_MYSQL_DATABASE="nas",
             NEXTCLOUD_MYSQL_USER="nas",
-            NEXTCLOUD_MYSQL_PASSWORD="password",
+            NEXTCLOUD_MYSQL_PASSWORD=ConfigField(default="password", secret=True),
             NEXTCLOUD_ONLYOFFICE_ENABLED=ConfigField(cast=bool, default=False),
-            NEXTCLOUD_ONLYOFFICE_SECRET=ConfigField(provider=LazyProvider(
+            NEXTCLOUD_ONLYOFFICE_SECRET=ConfigField(secret=True, provider=LazyProvider(
                 lambda r: "".join(random.sample(string.ascii_letters + string.digits, 12)), cached=True,
             )),
             NEXTCLOUD_MAINTENANCE_WINDOW_START=ConfigField(cast=int, default=2),

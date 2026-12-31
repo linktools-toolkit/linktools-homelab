@@ -46,8 +46,8 @@ class Container(BaseContainer):
             SUBLINK_TAG="latest",
             SUBLINK_DOMAIN=Nginx.domain(self),
             SUBLINK_PORT=ConfigField(cast=int, default=0),
-            SUBLINK_API_KEY="",
-            SUBLINK_ADMIN_PASSWORD="123456",
+            SUBLINK_API_KEY=ConfigField(default="", secret=True),
+            SUBLINK_ADMIN_PASSWORD=ConfigField(default="123456", secret=True),
         )
 
     @cached_property
@@ -57,7 +57,7 @@ class Container(BaseContainer):
             domain=ConfigRef("SUBLINK_DOMAIN"),
             template=self.get_source_path("nginx.conf"),
             auth=None,
-            waf_bypass=(r"^/api/v1/script/",),
+            waf=Nginx.Waf(bypass=(r"^/api/v1/script/",)),
             extensions=[
                 Flare.links(
                     Flare.public(),

@@ -1,3 +1,4 @@
+# {% set public_url = config.resolve(urls.load_nginx_url(container)) %}
 services:
   multica-postgres:
     image: pgvector/pgvector:pg17
@@ -24,10 +25,10 @@ services:
       - 'DATABASE_URL=postgres://multica:{{ MULTICA_DB_PASSWORD }}@multica-postgres:5432/multica?sslmode=disable'
       - 'PORT=8080'
       - 'JWT_SECRET={{ MULTICA_JWT_SECRET }}'
-      - 'FRONTEND_ORIGIN={{ utils.make_url(NGINX_DEFAULT_SCHEME, MULTICA_DOMAIN, NGINX_DEFAULT_PORT) }}'
-      - 'MULTICA_APP_URL={{ utils.make_url(NGINX_DEFAULT_SCHEME, MULTICA_DOMAIN, NGINX_DEFAULT_PORT) }}'
-      - 'MULTICA_PUBLIC_URL={{ utils.make_url(NGINX_DEFAULT_SCHEME, MULTICA_DOMAIN, NGINX_DEFAULT_PORT) }}'
-      - 'MULTICA_DAEMON_SERVER_URL={{ utils.make_url(NGINX_DEFAULT_SCHEME, MULTICA_DOMAIN, NGINX_DEFAULT_PORT) }}'
+      - 'FRONTEND_ORIGIN={{ public_url }}'
+      - 'MULTICA_APP_URL={{ public_url }}'
+      - 'MULTICA_PUBLIC_URL={{ public_url }}'
+      - 'MULTICA_DAEMON_SERVER_URL={{ public_url }}'
       - 'APP_ENV=production'
       - 'ALLOW_SIGNUP={{ MULTICA_ALLOW_SIGNUP | lower }}'
       - 'ALLOWED_EMAILS={{ MULTICA_ALLOWED_EMAILS }}'
@@ -38,7 +39,7 @@ services:
       - 'GITHUB_WEBHOOK_SECRET={{ MULTICA_GITHUB_WEBHOOK_SECRET }}'
       - 'GITHUB_APP_ID={{ MULTICA_GITHUB_APP_ID }}'
       - 'GITHUB_APP_PRIVATE_KEY={{ MULTICA_GITHUB_APP_PRIVATE_KEY }}'
-      - 'GOOGLE_REDIRECT_URI={{ utils.make_url(NGINX_DEFAULT_SCHEME, MULTICA_DOMAIN, NGINX_DEFAULT_PORT, "auth", "callback") }}'
+      - 'GOOGLE_REDIRECT_URI={{ utils.join_url(public_url, "auth", "callback") }}'
       - 'RESEND_API_KEY={{ MULTICA_RESEND_API_KEY }}'
       - 'RESEND_FROM_EMAIL={{ MULTICA_RESEND_FROM_EMAIL }}'
       - 'SMTP_HOST={{ MULTICA_SMTP_HOST }}'
@@ -54,8 +55,7 @@ services:
       - 'MULTICA_DINGTALK_SECRET_KEY={{ MULTICA_DINGTALK_SECRET_KEY }}'
       - 'MULTICA_WECOM_SECRET_KEY={{ MULTICA_WECOM_SECRET_KEY }}'
       - 'MULTICA_TELEGRAM_SECRET_KEY={{ MULTICA_TELEGRAM_SECRET_KEY }}'
-#     {% for name, field in container.extra_fields.items() | sort %}
-#     {% set value = config.get(field) %}
+#     {% for name, value in MULTICA_SERVER_ENV.items() | sort %}
       - {{ (name ~ "=" ~ (value | lower if value is boolean else value)) | replace("$", "$$") | tojson }}
 #     {% endfor %}
 #   {% if MULTICA_BACKEND_PORT > 0 %}

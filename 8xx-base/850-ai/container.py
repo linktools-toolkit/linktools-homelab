@@ -29,7 +29,7 @@
 import os
 
 from linktools.cntr import BaseContainer
-from linktools.core import ConfigField
+from linktools.core import ConfigField, LazyProvider
 from linktools.decorator import cached_property
 
 
@@ -38,7 +38,7 @@ class Container(BaseContainer):
     @cached_property
     def fields(self):
         return dict(
-            AI_HOME_PATH=ConfigField(cast="path", default=self.get_app_path("home")),
+            AI_HOME_PATH=ConfigField(cast="path", provider=LazyProvider(lambda r: self.get_app_path("home"))),
         )
 
     @cached_property

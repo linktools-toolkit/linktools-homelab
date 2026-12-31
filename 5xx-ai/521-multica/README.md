@@ -1,5 +1,7 @@
 # Multica CLI
 
+升级配置时，将原来的 `MULTICA_APP_URL`、`MULTICA_SERVER_URL` 持久配置改名为 `MULTICA_DAEMON_APP_URL`、`MULTICA_DAEMON_SERVER_URL`，保留原值；环境变量和 profile 中同名输入也需更名。容器内上游 CLI 的原生环境变量仍为原名。可通过 `ct-cntr config edit` 一次完成持久配置改名，避免重复配置。
+
 ```bash
 # 添加 GitHub 仓库，按需选择工作区和项目
 ct-cntr exec multica add-github https://github.com/owner/repo --ref main --label backend

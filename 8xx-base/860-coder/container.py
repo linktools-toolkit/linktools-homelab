@@ -31,8 +31,9 @@ import os
 from pathlib import Path
 
 from linktools.cntr import BaseContainer
-from linktools.core import ConfigField, AliasProvider, LazyProvider, PromptProvider
+from linktools.core import ConfigField, AliasProvider, LazyProvider
 from linktools.decorator import cached_property
+from linktools.rich import prompt
 
 
 class Container(BaseContainer):
@@ -72,8 +73,8 @@ class Container(BaseContainer):
             CODER_NPM_REGISTRY="https://registry.npmmirror.com",
             CODER_PROJECT_PATH=ConfigField.chain(
                 AliasProvider("PROJECT_PATH"),
-                PromptProvider(cached=True),
-                cast="path", default=self.get_app_path("projects"),
+                LazyProvider(lambda r: prompt("CODER_PROJECT_PATH", default=str(self.get_app_path("projects"))), cached=True),
+                cast="path",
             )
         )
 

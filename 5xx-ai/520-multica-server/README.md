@@ -14,33 +14,10 @@ GitHub App 使用 `fields` 中的 `MULTICA_GITHUB_APP_SLUG`、`MULTICA_GITHUB_WE
 
 在 GitHub Developer settings → GitHub Apps 创建 App：Homepage URL 填 Multica 公开地址，Callback URL 留空，Setup URL 填 `<公开地址>/api/github/setup` 并启用 Redirect on update，Webhook URL 填 `<公开地址>/api/webhooks/github`。授予 Metadata、Pull requests、Checks、Commit statuses 只读权限，订阅 Pull request、Check suite、Check run、Status 事件。配置并重新部署后，在 Multica 的 GitHub 设置中连接并授权仓库。详见[上游说明](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/github-integration.mdx)。
 
-直接通过配置设置 `MULTICA_` 开头的变量，部署时自动注入后端：
+额外的后端环境变量统一配置在 `MULTICA_SERVER_ENV`（JSON 对象）中，不再按 `MULTICA_` 前缀自动搜集全局配置。变量名与后端实际读取的原生名称一致，支持字符串、布尔值和数字。
 
 ```bash
-ct-cntr config set multica-server MULTICA_WECOM_KEY=your-key
-ct-cntr up multica-server
+ct-cntr config set 'MULTICA_SERVER_ENV={"MULTICA_WECOM_KEY":"your-key"}'
 ```
 
-后端收到的变量名仍为 `MULTICA_WECOM_KEY`，不会自动去掉前缀。变量名需与实际程序读取的名称一致；注入变量本身不会增加企业微信集成功能。
-
-可以逐项增加、修改或删除配置，无需维护 JSON 字典：
-
-```bash
-ct-cntr config unset MULTICA_WECOM_KEY
-ct-cntr up multica-server
-```
-
-修改后重新部署生效，不是运行时热加载。变量仅注入 `multica-backend`，不会传给前端、数据库或独立 Agent/daemon。
-
-`container.py` 使用与 Nginx 相同的 `@cached_property extra_fields` 扩展入口：发现配置源中已有的 `MULTICA_*` 键，为其创建带缓存交互提示的 `ConfigField`。已有配置值直接使用，不会再次询问；允许空字符串。扩展项也会出现在 `ct-cntr config list multica-server` 中。扩展项排除 `multica-server` 自身的 `fields`；仅当 `multica` 存在且已启用时，也排除它的 `fields`。不再按全局 schema 排除其他声明。
-
-## 注入规则
-
-`compose.yml` 仅遍历 `container.extra_fields`，所有扩展项按原名注入。变量渲染和转义直接写在 Compose 中，原有环境变量声明保持不变。
-
-`multica-server.fields` 中的配置不会动态注入；`multica` 启用时，其 `fields` 中的配置也不会动态注入。若 `multica` 未启用，配置源中遗留的同名前缀配置也会被当作扩展项，删除不需要透传的旧配置即可。
-
-扩展项位于环境变量列表末尾；同名扩展项覆盖原有值，例如 `MULTICA_PUBLIC_URL` 可以覆盖域名生成的公开 URL。
-建议使用字符串配置值；布尔值转换为 `true` / `false`，数字转换为字符串，支持空字符串。Compose 渲染会转义 `$`、引号和换行。
-
-自定义敏感扩展项可在 `extra_fields` 创建对应 `ConfigField` 时标记 `secret=True`。
+升级时，将原来用于动态注入的独立扩展项移入该对象；已有命名字段和密钥保持原配置。对象整体按敏感配置处理，避免日志展示其中的凭据。仅在明确需要时覆盖后端环境变量，公开 URL 默认取实际声明的 Nginx 站点。该改造不自动部署、修改渠道权限或轮换密钥。

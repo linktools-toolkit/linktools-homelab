@@ -13,12 +13,9 @@ services:
       - '{{ name }}={{ value }}'
 #     {% endfor %}
 
-#     {% set agy_domains = [] %}
-#     {% if VSCODE_DOMAIN %}
-#       {% set agy_domains = [VSCODE_DOMAIN, VSCODE_DOMAIN ~ ':' ~ NGINX_DEFAULT_PORT] %}
-#     {% endif %}
+#     {% set agy_domains = container.public_domains %}
 #     {% if VSCODE_PORT | int > 0 %}
-#       {% set agy_domains = agy_domains + [HOST, HOST ~ ':' ~ VSCODE_PORT] %}
+#       {% set agy_domains = agy_domains + [CNTR_HOST, CNTR_HOST ~ ':' ~ VSCODE_PORT] %}
 #     {% endif %}
 #     {% if agy_domains %}
       - 'AGY_ALLOWED_DOMAINS={{ agy_domains | join(",") }}'
@@ -50,7 +47,7 @@ services:
       - '{{ spec }}:{{ target }}'
 #       {% endif %}
 #     {% endfor %}
-#   {% if NGINX_AUTH_ENABLE %}
+#   {% if NGINX_AUTH_ENABLED %}
     command: ["--auth", "none"]
 #   {% endif %}
     networks:

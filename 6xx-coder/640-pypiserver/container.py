@@ -47,7 +47,7 @@ class Container(BaseContainer):
             PYPISERVER_DOMAIN=Nginx.domain(self, "pypi"),
             PYPISERVER_PORT=ConfigField(cast=int, default=0),
             PYPISERVER_USERNAME=ConfigField(provider=PromptProvider(cached=True)),
-            PYPISERVER_PASSWORD=ConfigField(provider=PromptProvider(cached=True)),
+            PYPISERVER_PASSWORD=ConfigField(secret=True, provider=PromptProvider(cached=True)),
             PYPISERVER_AUTHENTICATE="update",  # "update,download,list"
         )
 

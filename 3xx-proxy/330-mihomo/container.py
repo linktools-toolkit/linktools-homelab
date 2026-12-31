@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+from urllib.parse import urlsplit
+
 from linktools import utils
 from linktools.cntr import BaseContainer, OperationContext, Integrations
 from linktools.cntr.ext import Nginx, Flare, load_nginx_url, load_port_url, endpoint
-from linktools.core import ConfigField, ConfigRef, LazyProvider, PromptProvider
+from linktools.core import ConfigField, ConfigLazy, ConfigRef, LazyProvider, PromptProvider
 from linktools.decorator import cached_property
 
 
@@ -18,7 +20,7 @@ class Container(BaseContainer):
             MIHOMO_PORT=ConfigField(cast=int, default=9090),
             MIHOMO_HTTP_PROXY_PORT=ConfigField(cast=int, default=7890),
             MIHOMO_SOCKS_PROXY_PORT=ConfigField(cast=int, default=7891),
-            MIHOMO_SECRET=ConfigField(provider=LazyProvider(lambda r: utils.make_uuid()[:12], cached=True)),
+            MIHOMO_SECRET=ConfigField(secret=True, provider=LazyProvider(lambda r: utils.make_uuid()[:12], cached=True)),
             MIHOMO_SUBSCRIBE_URL=ConfigField(provider=PromptProvider(cached=True)),
             MIHOMO_SUBSCRIBE_USER_AGENT=ConfigField(default="mihomo-subscription-updater/1.0"),
             MIHOMO_CONFIG_FILE="config.yaml",
@@ -26,6 +28,11 @@ class Container(BaseContainer):
             MIHOMO_EXTERNAL_UI_URL="https://gh-proxy.com/github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip",
             MIHOMO_GEOIP_METADB_URL="https://gh-proxy.com/github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb",
         )
+
+    def _public_queries(self, config):
+        url = urlsplit(config.resolve(load_nginx_url(self)))
+        return dict(hostname=url.hostname, port=url.port or (443 if url.scheme == "https" else 80),
+                    secret=config.get("MIHOMO_SECRET"))
 
     @cached_property
     def integrations(self) -> Integrations:
@@ -39,11 +46,7 @@ class Container(BaseContainer):
                     Flare.public(
                         url=load_nginx_url(
                             path="/ui/metacubexd/#/setup",
-                            queries=dict(
-                                hostname=ConfigRef("MIHOMO_DOMAIN"),
-                                port=ConfigRef("NGINX_DEFAULT_PORT"),
-                                secret=ConfigRef("MIHOMO_SECRET"),
-                            ),
+                            queries=ConfigLazy(self._public_queries),
                         ),
                     ),
                     Flare.container(
@@ -51,7 +54,7 @@ class Container(BaseContainer):
                             ConfigRef("MIHOMO_PORT"),
                             "/ui/metacubexd/#/setup",
                             queries=dict(
-                                hostname=ConfigRef("HOST"),
+                                hostname=ConfigRef("CNTR_HOST"),
                                 port=ConfigRef("MIHOMO_PORT"),
                                 secret=ConfigRef("MIHOMO_SECRET"),
                             ),

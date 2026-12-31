@@ -49,7 +49,7 @@ class Container(BaseContainer):
             self,
             domain=ConfigRef("IT_TOOLS_DOMAIN"),
             proxy="http://it-tools",
-            auth_bypass=(r"\.(css|js|webmanifest)$",),
+            auth=Nginx.Auth(bypass=(r"\.(css|js|webmanifest)$",)),
             extensions=[
                 Authelia.access(
                     policy="one_factor",

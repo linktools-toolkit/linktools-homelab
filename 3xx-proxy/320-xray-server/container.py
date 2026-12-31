@@ -76,7 +76,7 @@ class Container(BaseContainer):
             domain=ConfigRef("XRAY_DOMAIN"),
             template=self.get_source_path("nginx.conf"),
             auth=False,
-            waf_bypass=(grpc_pattern, xhttp_pattern),
+            waf=Nginx.Waf(bypass=(grpc_pattern, xhttp_pattern)),
             template_vars={
                 "websocket_path": lazy_load(
                     lambda: self.get_route_path("XRAY_WEBSOCKET_PATH")

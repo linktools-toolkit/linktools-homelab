@@ -42,7 +42,7 @@ class Container(BaseContainer):
             LITELLM_DB_PORT="5432",
             LITELLM_DB_DATABASE="litellm",
             LITELLM_DB_USERNAME="litellm",
-            LITELLM_DB_PASSWORD=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(16), cached=True)),
+            LITELLM_DB_PASSWORD=ConfigField(secret=True, provider=LazyProvider(lambda r: secrets.token_hex(16), cached=True)),
         )
 
     @cached_property
@@ -51,14 +51,13 @@ class Container(BaseContainer):
             self,
             domain=ConfigRef("LITELLM_DOMAIN"),
             proxy="http://litellm:4000",
-            auth=None,
-            auth_bypass=(
+            auth=Nginx.Auth(bypass=(
                 "^/v1/",
                 "^/chat/completions",
                 "^/completions",
                 "^/embeddings",
                 "^/health",
-            ),
+            )),
             extensions=[
                 Flare.links(
                     Flare.public(

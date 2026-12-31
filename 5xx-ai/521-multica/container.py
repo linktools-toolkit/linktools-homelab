@@ -13,7 +13,7 @@ from linktools.core import ConfigField, LazyProvider, PromptProvider
 from linktools.decorator import cached_property
 from linktools.cntr import BaseContainer, ContainerError
 from linktools.cntr.lifecycle import HookPhase
-from linktools.cntr.ext import ResolvedSite
+from linktools.cntr.ext import load_nginx_url
 from linktools.rich import choose, confirm, prompt
 
 
@@ -42,7 +42,7 @@ class Container(BaseContainer):
     def _prompt_url(self, config, name):
         server = self.manager.containers.get("multica-server")
         if server is not None and server.enable:
-            default = server.config.resolve(ResolvedSite.find(server)).get_url(default="")
+            default = server.config.resolve(load_nginx_url(server))
             return prompt(name, default=default)
         return prompt(name)
 
@@ -50,11 +50,11 @@ class Container(BaseContainer):
     def fields(self):
         return dict(
             MULTICA_DAEMON_ID=ConfigField(provider=LazyProvider(lambda r: str(uuid.uuid4()), cached=True)),
-            MULTICA_APP_URL=ConfigField(provider=LazyProvider(
-                lambda r: self._prompt_url(r, "MULTICA_APP_URL"), cached=True,
+            MULTICA_DAEMON_APP_URL=ConfigField(provider=LazyProvider(
+                lambda r: self._prompt_url(r, "MULTICA_DAEMON_APP_URL"), cached=True,
             ), required=True),
-            MULTICA_SERVER_URL=ConfigField(provider=LazyProvider(
-                lambda r: self._prompt_url(r, "MULTICA_SERVER_URL"), cached=True,
+            MULTICA_DAEMON_SERVER_URL=ConfigField(provider=LazyProvider(
+                lambda r: self._prompt_url(r, "MULTICA_DAEMON_SERVER_URL"), cached=True,
             ), required=True),
             MULTICA_PAT=ConfigField(provider=PromptProvider(password=True, cached=True), required=True, secret=True),
         )
@@ -70,8 +70,9 @@ class Container(BaseContainer):
 
         vscode = self.manager.containers["vscode"]
         vscode.environment["MULTICA_WORKSPACES_ROOT"] = "/workspace/.multica/workspaces"
-        for key in ("MULTICA_DAEMON_ID", "MULTICA_SERVER_URL", "MULTICA_APP_URL"):
-            vscode.environment[key] = self.get_config(key)
+        vscode.environment["MULTICA_DAEMON_ID"] = self.get_config("MULTICA_DAEMON_ID")
+        vscode.environment["MULTICA_SERVER_URL"] = self.get_config("MULTICA_DAEMON_SERVER_URL")
+        vscode.environment["MULTICA_APP_URL"] = self.get_config("MULTICA_DAEMON_APP_URL")
         vscode.volumes[f"/entrypoint.d/{script.name}"] = {"source": str(script), "read_only": True}
         vscode.volumes["/run/secrets/multica"] = {"source": str(self.get_app_path("secrets")), "read_only": True}
         vscode.volumes["/workspace/.multica"] = str(self.get_app_path("home/.multica"))
@@ -84,7 +85,7 @@ class Container(BaseContainer):
         )
 
     def _prepare_pat(self):
-        for key in ("MULTICA_APP_URL", "MULTICA_SERVER_URL"):
+        for key in ("MULTICA_DAEMON_APP_URL", "MULTICA_DAEMON_SERVER_URL"):
             value = self.get_config(key).strip()
             parsed = urlparse(value)
             if parsed.scheme not in ("http", "https") or not parsed.netloc:

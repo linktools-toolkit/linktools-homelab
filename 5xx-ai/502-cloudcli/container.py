@@ -69,7 +69,7 @@ class Container(BaseContainer):
             self,
             domain=ConfigRef("CLOUD_CLI_DOMAIN"),
             proxy="http://code-server:3001",
-            auth_bypass=(r"\.(css|js)$",),
+            auth=Nginx.Auth(bypass=(r"\.(css|js)$",)),
             extensions=[
                 Flare.links(
                     Flare.public(),

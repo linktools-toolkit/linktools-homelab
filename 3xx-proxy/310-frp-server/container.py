@@ -31,8 +31,9 @@ from configparser import RawConfigParser
 
 from linktools import utils
 from linktools.cntr import OperationContext, BaseContainer
-from linktools.core import ConfigField, PromptProvider
+from linktools.core import ConfigField, LazyProvider
 from linktools.decorator import cached_property
+from linktools.rich import prompt
 
 
 class Container(BaseContainer):
@@ -42,7 +43,9 @@ class Container(BaseContainer):
         return dict(
             FRPS_TAG="latest",
             FRPS_BIND_PORT=ConfigField(cast=int, provider=PromptProvider(default=7000, cached=True)),
-            FRPS_BIND_TOKEN=ConfigField(provider=PromptProvider(default=utils.make_uuid()[:12], cached=True)),
+            FRPS_BIND_TOKEN=ConfigField(secret=True, provider=LazyProvider(
+                lambda r: prompt("FRPS_BIND_TOKEN", default=utils.make_uuid()[:12], password=True), cached=True,
+            )),
             FRPS_VHOST_HTTP_PORT=ConfigField(cast=int, provider=PromptProvider(default=80, cached=True)),
             FRPS_VHOST_HTTPS_PORT=ConfigField(cast=int, provider=PromptProvider(default=443, cached=True)),
         )

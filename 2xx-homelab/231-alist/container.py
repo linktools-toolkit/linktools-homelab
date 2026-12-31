@@ -46,7 +46,7 @@ class Container(BaseContainer):
         return dict(
             ALIST_TAG="latest",
             ALIST_DATA_PATH=ConfigField(cast="path", provider=AliasProvider("DOCKER_USER_DATA_PATH")),
-            ALIST_ADMIN_PASSWORD=ConfigField(provider=LazyProvider(lambda r: utils.make_uuid()[:12], cached=True)),
+            ALIST_ADMIN_PASSWORD=ConfigField(secret=True, provider=LazyProvider(lambda r: utils.make_uuid()[:12], cached=True)),
             ALIST_DOMAIN=Nginx.domain(self),
             ALIST_PORT=ConfigField(cast=int, default=0),
         )

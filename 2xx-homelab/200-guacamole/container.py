@@ -21,7 +21,7 @@ class Container(BaseContainer):
         return dict(
             GUACAMOLE_TAG="1.6.0",
             GUACAMOLE_DOMAIN=Nginx.domain(self),
-            GUACAMOLE_DB_PASSWORD=ConfigField(provider=LazyProvider(
+            GUACAMOLE_DB_PASSWORD=ConfigField(secret=True, provider=LazyProvider(
                 lambda r: secrets.token_urlsafe(32), cached=True,
             )),
         )
@@ -33,8 +33,7 @@ class Container(BaseContainer):
             domain=ConfigRef("GUACAMOLE_DOMAIN"),
             proxy="http://guacamole:8080",
             https=True,
-            auth=True,
-            auth_headers={"REMOTE_USER": "guacadmin"},
+            auth=Nginx.Auth(enabled=True, headers={"REMOTE_USER": "guacadmin"}),
             extensions=[
                 Flare.public("Guacamole", "remoteDesktop", "Web 远程桌面（RDP/VNC）"),
             ],

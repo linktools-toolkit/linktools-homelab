@@ -23,7 +23,7 @@ class Container(BaseContainer):
             OMNIROUTE_DOMAIN=Nginx.domain(self),
             OMNIROUTE_PORT=ConfigField(cast=int, default=0),
             OMNIROUTE_REQUIRE_API_KEY=ConfigField(cast=bool, default=True),
-            OMNIROUTE_JWT_SECRET=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
+            OMNIROUTE_JWT_SECRET=ConfigField(secret=True, provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
             OMNIROUTE_STORAGE_KEY=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
         )
 
@@ -34,8 +34,8 @@ class Container(BaseContainer):
             domain=ConfigRef("OMNIROUTE_DOMAIN"),
             proxy="http://omniroute:20128",
             template_vars={"client_max_body_size": "100m"},
-            auth_bypass=(r"^/(v1|vscode|api/mcp)(/|$)", r"\.(css|js|webmanifest)$"),
-            waf_bypass=(r"^/(v1|vscode|api/mcp)(/|$)",),
+            auth=Nginx.Auth(bypass=(r"^/(v1|vscode|api/mcp)(/|$)", r"\.(css|js|webmanifest)$")),
+            waf=Nginx.Waf(bypass=(r"^/(v1|vscode|api/mcp)(/|$)",)),
             extensions=[
                 Flare.links(
                     Flare.public(),

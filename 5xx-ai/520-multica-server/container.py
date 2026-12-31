@@ -3,9 +3,9 @@
 
 import base64
 import secrets
-from typing import Any, Iterable
+from typing import Iterable
 
-from linktools.core import ConfigField, LazyProvider, PromptProvider, ConfigRef
+from linktools.core import ConfigField, LazyProvider, ConfigRef
 from linktools.decorator import cached_property
 from linktools.cntr import BaseContainer, Integrations
 from linktools.cntr.ext import Nginx, Flare, load_port_url, endpoint
@@ -24,9 +24,9 @@ class Container(BaseContainer):
             MULTICA_DOMAIN=Nginx.domain(self, "multica"),
             MULTICA_FRONTEND_PORT=ConfigField(cast=int, default=0),
             MULTICA_BACKEND_PORT=ConfigField(cast=int, default=0),
-            MULTICA_JWT_SECRET=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
-            MULTICA_DB_PASSWORD=ConfigField(provider=LazyProvider(lambda r: secrets.token_hex(24), cached=True)),
-            MULTICA_VCS_SECRET_KEY=ConfigField(provider=LazyProvider(
+            MULTICA_JWT_SECRET=ConfigField(secret=True, provider=LazyProvider(lambda r: secrets.token_hex(32), cached=True)),
+            MULTICA_DB_PASSWORD=ConfigField(secret=True, provider=LazyProvider(lambda r: secrets.token_hex(24), cached=True)),
+            MULTICA_VCS_SECRET_KEY=ConfigField(secret=True, provider=LazyProvider(
                 lambda r: base64.b64encode(secrets.token_bytes(32)).decode(), cached=True,
             )),
             MULTICA_LARK_SECRET_KEY=ConfigField(secret=True, provider=LazyProvider(
@@ -47,10 +47,10 @@ class Container(BaseContainer):
             MULTICA_ALLOW_SIGNUP=ConfigField(cast=bool, default=True),
             MULTICA_ALLOWED_EMAILS="",
             MULTICA_ALLOWED_EMAIL_DOMAINS="",
-            MULTICA_RESEND_API_KEY="",
+            MULTICA_RESEND_API_KEY=ConfigField(default="", secret=True),
             MULTICA_RESEND_FROM_EMAIL="noreply@multica.ai",
             MULTICA_GOOGLE_CLIENT_ID="",
-            MULTICA_GOOGLE_CLIENT_SECRET="",
+            MULTICA_GOOGLE_CLIENT_SECRET=ConfigField(default="", secret=True),
             MULTICA_GITHUB_APP_SLUG="",
             MULTICA_GITHUB_WEBHOOK_SECRET=ConfigField(secret=True, provider=LazyProvider(
                 lambda r: secrets.token_hex(32), cached=True,
@@ -60,27 +60,11 @@ class Container(BaseContainer):
             MULTICA_SMTP_HOST="",
             MULTICA_SMTP_PORT="25",
             MULTICA_SMTP_USERNAME="",
-            MULTICA_SMTP_PASSWORD="",
+            MULTICA_SMTP_PASSWORD=ConfigField(default="", secret=True),
             MULTICA_SMTP_FROM_EMAIL="",
             MULTICA_SMTP_TLS="starttls",
+            MULTICA_SERVER_ENV=ConfigField(cast="json", default={}, secret=True, validator=lambda value: isinstance(value, dict)),
         )
-
-    @cached_property
-    def extra_fields(self) -> "dict[str, Any]":
-        excluded = set(self.fields)
-        multica = self.containers.get("multica")
-        if multica is not None and multica.enable:
-            excluded.update(multica.fields)
-
-        configs = {}
-        for key in self.config.keys():
-            if not key.startswith("MULTICA_") or key in excluded:
-                continue
-            configs[key] = ConfigField.chain(
-                PromptProvider(cached=True, allow_empty=True),
-                name=key,
-            )
-        return configs
 
     @cached_property
     def integrations(self) -> Integrations:

@@ -52,7 +52,7 @@ class Container(BaseContainer):
             ),
             ALI_DDNS_SECRET=ConfigField.chain(
                 AliasProvider("Ali_Secret"),
-                PromptProvider(cached=True),
+                PromptProvider(password=True, cached=True), secret=True,
             ),
             ALI_DDNS_CHECKLOCAL=ConfigField(cast=bool, default=False),
             ALI_DDNS_IPV4NETS="",
